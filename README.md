@@ -1,4 +1,4 @@
-# Ars Memoriae
+# ![Ars Memoriae. Forgets on purpose.](.github/assets/banner.svg)
 
 *Ars Memoriae*, "the art of memory". Forgets on *purpose*.
 
