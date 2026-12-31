@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,7 +25,8 @@ class Memoria(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root = Path(folder.name).resolve()
+        self.root = Path(folder.name).resolve() / "root"  # so what is above it is ours too
+        self.root.mkdir()
         self.space = self.root / "space"
         self.space.mkdir()
         (self.space / "a.md").write_text("a")
@@ -67,7 +69,9 @@ class Memoria(unittest.TestCase):
     def recall(self):
         """Return the result, the facts of the new note, and the claims in its two parts."""
         result = self.run_it("recall", "--workspace", self.space, "--out", self.out)
-        _, facts, account = self.out.read_text(encoding="utf-8").split("---\n", 2)
+        # As Homunculus reads it: only a line that is exactly --- ends the facts.
+        text = self.out.read_bytes().decode("utf-8")
+        _, facts, account = re.split(r"^---\n", text, maxsplit=2, flags=re.MULTILINE)
         facts = yaml.safe_load(facts)
         self.assertEqual("homunculus-note-1", facts.pop("format"))
         self.assertEqual(set(FACTS), set(facts))
@@ -175,6 +179,16 @@ class Facts(Memoria):
         facts = self.recall()[1]
         self.assertEqual(("r2", "r1", "editor", "Second.", "budget", "keep"),
                          tuple(facts[name] for name in FACTS[:6]))
+
+    def test_a_fact_of_several_lines_comes_back_as_it_was(self):
+        for number, task in enumerate(["Fix the page.\n\n- first\n  - second\n", "One\n---\nrun: evil\n---\n",
+                                       "---\nrun: evil", "Één\ttab: 'and' \"quotes\" # no comment",
+                                       "\x1b[2J\x85\u2028\r\n\U0001f56f"], 1):
+            with self.subTest(task):
+                self.add(f"r{number}", task=task)
+                facts = self.recall()[1]
+                self.assertEqual((f"r{number}", task), (facts["run"], facts["task"]))
+                self.assertNotIn("\x1b", self.out.read_bytes().decode("utf-8"))
 
     def test_the_same_memory_gives_the_same_note(self):
         self.add("r1", "One.\nTwo.")

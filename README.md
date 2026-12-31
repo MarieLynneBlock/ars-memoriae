@@ -104,8 +104,9 @@ Not confirmed by anybody:
   out with the reason `changed`. Only files are compared, not folders.
 - A verdict never confirms. Only `failed` changes anything. A verdict is read as `verdict-2`, and
   its outcome is `failed`, `not_failed` or `void`.
-- In the new note, a character that a terminal or a reader could take for something else is written
-  as its escape code, such as `\x1b`. That is for reading, and is not turned back.
+- In a claim, a character that a terminal or a reader could take for something else is written as
+  its escape code, such as `\x1b`. That is for reading, and is not turned back. The facts come back
+  exactly as they were.
 - Out of scope: searching by meaning, summaries by a model, a memory for more than one agent, and
   adapters for one tool.
 
