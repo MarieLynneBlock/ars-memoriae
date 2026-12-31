@@ -259,9 +259,9 @@ def plain(text):
 
 def note_text(facts, confirmed, unconfirmed):
     """The note for the next run, in the form of Homunculus."""
-    written = {"format": NOTE_FORMAT}
-    for name in FACTS:
-        written[name] = plain(facts[name]) if isinstance(facts[name], str) else facts[name]
+    # YAML quotes or indents every value, so none can end the facts early, and it reads each one
+    # back as it was. A claim has no such form around it, so that one is written plain.
+    written = {"format": NOTE_FORMAT, **{name: facts[name] for name in FACTS}}
     head = yaml.safe_dump(written, sort_keys=False, default_flow_style=False, allow_unicode=False,
                           width=10 ** 6)
     parts = [(CONFIRMED, confirmed), (UNCONFIRMED, unconfirmed)]
